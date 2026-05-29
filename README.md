@@ -22,7 +22,7 @@ The agent handles post-screening mental health care coordination, taking over af
 Call `handoff_to_agent(state)` from `handoff.py` after `state['completed'] = True` in `questionnaire_flow.py`. This happens in two places: after PHQ-9/GAD-7 scoring and after MDQ scoring.
 
 ## Tools
-- **Email** — Sends assessment results and resources via Gmail API
-- **Psychoeducation** — Returns NICE-guideline-aligned content tailored to assessment type and severity
-- **Session Preparation** — Provides therapy preparation materials based on the user's stage in therapy
-- **Calendar** — Generates .ics files for appointment scheduling
+- **Email** - Sends assessment results and resources via Gmail API
+- **Psychoeducation** - Returns NICE-guideline-aligned content tailored to assessment type and severity
+- **Session Preparation** - Provides therapy preparation materials based on the user's stage in therapy
+- **Calendar** - Generates .ics files for appointment scheduling
