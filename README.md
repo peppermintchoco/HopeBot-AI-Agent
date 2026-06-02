@@ -16,7 +16,7 @@ The agent handles post-screening mental health care coordination, taking over af
 3. Activate it: `source venv/bin/activate`
 4. Install dependencies: `pip install -r requirements.txt`
 5. Add your `.env` file with your OpenAI API key: `OPENAI_API_KEY=your_key_here`
-6. Add your Google OAuth `credentials.json` for email functionality
+6. Add your Gmail credentials to `.env`: `GMAIL_ADDRESS=your_email` and `GMAIL_APP_PASSWORD=your_app_password`
 
 ## Integration with HopeBot
 Call `handoff_to_agent(state)` from `handoff.py` after `state['completed'] = True` in `questionnaire_flow.py`. This happens in two places: after PHQ-9/GAD-7 scoring and after MDQ scoring.
