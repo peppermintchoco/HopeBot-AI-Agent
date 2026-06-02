@@ -3,47 +3,36 @@ from langchain_core.tools import tool
 # Tool 1: Email function
 import os.path
 
-import base64
+import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
 from email import encoders
-from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow
-from googleapiclient.discovery import build
-from google.auth.transport.requests import Request
 
 @tool
 def send_email(recipient: str, subject: str, body: str, attachment_path:str = None) -> str:
     """Send an email to the user with the provided subject and body content."""
-    
-    SCOPES = ['https://www.googleapis.com/auth/gmail.send']
 
-    creds = None
-
-    if os.path.exists("token.json"):
-        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+    gmail_address = os.getenv('GMAIL_ADDRESS')
+    gmail_password = os.getenv('GMAIL_APP_PASSWORD')
     
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            flow = InstalledAppFlow.from_client_secrets_file(
-                "credentials.json", SCOPES
-            )
-            creds = flow.run_local_server(port = 0)
-        with open("token.json", "w") as token:
-            token.write(creds.to_json())
-    
+    if not gmail_address:
+            try:
+                import streamlit as st
+                gmail_address = st.secrets.get('GMAIL_ADDRESS')
+                gmail_password = st.secrets.get('GMAIL_APP_PASSWORD')
+            except:
+                pass
+                
     try:
-        service = build("gmail", "v1", credentials = creds)
         message = MIMEMultipart()
-        message['to'] = recipient
-        message['subject'] = subject
+        message['From'] = gmail_address
+        message['To'] = recipient
+        message['Subject'] = subject
 
         message.attach(MIMEText(body, 'html'))
 
-        if attachment_path:
+        if attachment_path and os.path.exists(attachment_path):
             with open(attachment_path, 'rb') as f:
                 part = MIMEBase('text', 'calendar')
                 part.set_payload(f.read())
@@ -51,8 +40,11 @@ def send_email(recipient: str, subject: str, body: str, attachment_path:str = No
                 part.add_header('Content-Disposition', f'attachment; filename={os.path.basename(attachment_path)}')
                 message.attach(part)
 
-        raw = base64.urlsafe_b64encode(message.as_bytes()).decode()
-        service.users().messages().send(userId = 'me', body = {'raw': raw}).execute()
+        server = smtplib.SMTP('smtp.gmail.com', 587)
+        server.starttls()
+        server.login(gmail_address, gmail_password)
+        server.send_message(message)
+        server.quit()
         
         return f"Email sent to {recipient} with subject: {subject}"
     except Exception as error:
