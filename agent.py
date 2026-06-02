@@ -68,6 +68,7 @@ system_message = SystemMessage(content =
         - The user's email address is provided in the initial triage input. Use it for all email communications without asking again.
         - If the user's name is not provided, introduce yourself and ask for their name at the start of the interaction. 
         - If the user's email is not provided, ask for it only when preparing to send an email.
+        - After presenting the care coordination response in chat, automatically send the email summary to the user without waiting to be asked. If the user's email is available, call send_email immediately after calling the content tools.
 
         CHAT RESPONSE:
         - The chat response must contain the same complete information as the email
