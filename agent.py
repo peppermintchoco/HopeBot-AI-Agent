@@ -198,26 +198,3 @@ def run_pipeline(screening_data: dict):
     
     # Step 6: Return the agent's response
     return result
-
-# ====== TEST THE AGENT ======
-screening_data = {
-    "patient_name": "James",
-    "email": "kailingrachel@gmail.com",
-    "assessment_type": "GAD-7",
-    "score": 7,
-    "max_score": 21,
-    "location": "Manchester"
-}
-
-result = run_pipeline(screening_data)
-print(result["messages"][-1].content)
-
-while True:
-    user_input = input("\nYou: ")
-    if user_input.lower() in ["quit", "exit"]:
-        break
-    
-    result = app.invoke({
-        "messages": result["messages"] + [HumanMessage(content=user_input)]
-    })
-    print(f"\nHopeBot: {result['messages'][-1].content}")
